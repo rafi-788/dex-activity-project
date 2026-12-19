@@ -73,9 +73,23 @@ def transform_swaps(swaps):
     for col in amount_columns:
         if not df[col].apply(lambda x: x.is_finite()).all():
             raise ValueError(f'Invalid financial values in {col}')
-        
-    # Check token amount signs
+
+    # Identify records with zero token amounts
+    zero_amount_mask = (
+        (df['amount0'] == 0) |
+        (df['amount1'] == 0)
+    )
+
+    rejected_count = zero_amount_mask.sum() 
+
+    if rejected_count > 0:
+        print(f"Rejected {rejected_count} records with zero token amounts")
+
+        df = df.loc[~zero_amount_mask].copy()
+
+    # Check remaining token amount signs. 
     valid_signs = (df['amount0'] * df['amount1']) < 0
+
     if not valid_signs.all():
         raise ValueError('Swap records contain invalid token amount signs')
 

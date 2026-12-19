@@ -15,7 +15,10 @@ def run_pipeline(
     pool_address,
     batch_size=100,
     max_records=None,
-    git_commit=None
+    git_commit=None,
+    start_timestamp=None,
+    end_timestamp=None,
+    preloaded_swaps=None
 ):
     """
     Run the complete DEX data collection pipeline.
@@ -41,7 +44,9 @@ def run_pipeline(
 
     query_parameters = {
         "batch_size": batch_size,
-        "max_records": max_records
+        "max_records": max_records,
+        "start_timestamp": start_timestamp,
+        "end_timestamp": end_timestamp
     }
 
     try:
@@ -54,12 +59,17 @@ def run_pipeline(
             git_commit=git_commit
         )
 
-        swaps = fetch_all_swaps(
-            url,
-            pool_address,
-            batch_size=batch_size,
-            max_records=max_records
-        )
+        if preloaded_swaps is None:
+            swaps = fetch_all_swaps(
+                url,
+                pool_address,
+                batch_size=batch_size,
+                max_records=max_records,
+                start_timestamp=start_timestamp,
+                end_timestamp=end_timestamp
+            )
+        else:
+            swaps = preloaded_swaps
 
         records_retrieved = len(swaps)
 
